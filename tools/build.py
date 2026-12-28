@@ -6,8 +6,8 @@ import json, html
 from pathlib import Path
 
 NAME = "DC Elektro"
-DOMAIN = ""              # "dcelektro.lv" once its DNS points to GitHub. Writes CNAME.
-LIVE = False             # True lets Google index the site. Needs DOMAIN.
+DOMAIN = "dcelektro.lv"  # "dcelektro.lv" once its DNS points to GitHub. Writes CNAME.
+LIVE = True             # True lets Google index the site. Needs DOMAIN.
 PHONE = "+371 20032927"
 EMAIL = "arturs@datacraft.lv"  # change when the dcelektro.lv mailbox works
 PHOTO = ""               # e.g. "assets/arturs.jpg". Replaces the drawing at the top.
