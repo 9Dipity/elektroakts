@@ -1,7 +1,7 @@
 // Switched-on breakers become lines with a quantity. The total never goes below the smallest order.
 const board = document.querySelector('.board');
 if (board) {
-  const list = board.querySelector('ul'), total = board.querySelector('output'), send = board.querySelector('.btn');
+  const list = board.querySelector('ul'), total = board.querySelector('output'), send = board.querySelectorAll('[data-send]');
   const min = +board.dataset.min, inputs = [...board.querySelectorAll('input')], count = new Map();
   const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
   const update = () => {
@@ -29,12 +29,13 @@ if (board) {
       li.append(el('span', name), qty, el('span', n * i.value + ' €'));
       return li;
     }));
-    const price = lines.length ? Math.max(sum, min) : 0;
+    const when = board.querySelector('select');
+    const price = lines.length ? Math.max(sum, min) + +when.value : 0;
     total.textContent = price + ' €';
-    const body = 'Labdien!\n\nMan vajadzīgs:\n' + lines.join('\n') + '\n\nOrientējošā cena mājaslapā: ' + price +
-      ' €\nAdrese:\nTālrunis:\nVēlamais laiks:\n';
-    send.href = 'mailto:' + send.dataset.mail + '?subject=' + encodeURIComponent('Elektrodarbi') + '&body=' + encodeURIComponent(body);
+    const body = 'Labdien!\n\nMan vajadzīgs:\n' + lines.join('\n') + '\n\nLaiks: ' + when.selectedOptions[0].textContent + '\nOrientējošā cena mājaslapā: ' + price +
+      ' €\nAdrese:\nVēlamais datums:\n';
+    send.forEach(link => { link.href = link.dataset.send + encodeURIComponent(body); });
   };
-  board.addEventListener('change', e => { if (!e.target.checked) count.delete(e.target); update(); });
+  board.addEventListener('change', e => { if (e.target.type === 'checkbox' && !e.target.checked) count.delete(e.target); update(); });
   update();
 }
