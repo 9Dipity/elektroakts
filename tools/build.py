@@ -76,6 +76,46 @@ HERO = ('<svg viewBox="0 0 560 460" aria-hidden="true"><rect width="560" height=
         '<path d="M-20 104h40l48 54H-68z" fill="#1459a8"/><path d="M-23 158a23 18 0 0 0 46 0z" fill="#ffd766"/></g><path d="M430 0v232" stroke="#b9622b" stroke-width="6"/>'
         + switch(192, 232, 1.0) + socket(296, 232, 1.0) + socket(400, 232, 1.0) + '<path d="M0 402h560v58H0z" fill="#d3dee8"/><path d="M0 402h560" stroke="#b4c2ce" stroke-width="3"/></svg>')
 
+# One page per job type, so each can be found in Google on its own.
+# price group -> (file, h1, title, description, lead, left heading, left list, right heading, right text, questions)
+SERVICES = {
+    "Rozetes un slēdži": ("rozetes-un-sledzi.html", "Rozešu un slēdžu nomaiņa Rīgā", "Rozetes un slēdža nomaiņa Rīgā, cena no 9 €",
+        "Rozetes vai slēdža nomaiņa Rīgā un Pierīgā: 12 € par gabalu. Arī dimmeri, plīts rozetes, interneta rozetes un kustības sensori.",
+        "Nomainu vecas, vaļīgas vai bojātas rozetes un slēdžus un uzlieku jaunus pēc remonta.",
+        "Laiks nomainīt, ja", ["rozete kustas sienā vai dakša tajā neturas;", "ap kontaktiem ir brūni vai izkusuši plankumi;", "rozete vai slēdzis silst, sprakšķ vai ož;", "slēdzis nostrādā tikai ar otro reizi."],
+        "Pirms atbraucu", "Atsūtiet rozetes fotogrāfiju un pasakiet, cik to ir. Ja pērkat pats, pārbaudiet, vai mehānisms un rāmītis ir no vienas sērijas, jo dažādu ražotāju detaļas parasti neder kopā.",
+        [("Cik ilgi jāmaina viena rozete?", "Ja vadi ir labā stāvoklī, parasti mazāk par pusstundu. Ilgāk ir tad, ja vadi ir īsi, trausli vai kārba sienā ir vaļīga."),
+         ("Vai varat nezemētu rozeti nomainīt pret zemētu?", "Tikai tad, ja līdz rozetei ir ievilkts zemējuma vads. Ja tā nav, vispirms jāievelk jauns kabelis, citādi zemētā rozete jūs neaizsargās.")]),
+    "Gaismekļi": ("gaismekli.html", "Lustras un gaismekļu uzstādīšana Rīgā", "Lustras uzstādīšana Rīgā, cena 30 €",
+        "Lustras uzstādīšana Rīgā un Pierīgā: 30 € gatavā vietā. Arī sienas lampas, iebūvēti griestu gaismekļi, LED lentes un āra prožektori.",
+        "Pielieku un pievienoju lustras, sienas lampas, griestu gaismekļus, LED lentes un āra apgaismojumu.",
+        "Atsūtiet, pirms vienojamies par cenu", ["lampas fotogrāfiju vai saiti uz veikalu;", "griestu augstumu;", "no kā ir griesti: betons, ģipškartons vai koks;", "vai vecā lampa ir jānoņem."],
+        "Smagām lustrām", "Smagai lustrai vajadzīgs stiprinājums pašos griestos, nevis tikai ģipškartona plāksnē. Uzrakstiet lustras svaru, un es pateikšu, kas jāsagatavo.",
+        [("Vai lustra jums jāsaliek pašam?", "Nē. Ja lustra ir izjaukta, varu to salikt par 15 €."),
+         ("Kāpēc LED lampa mirgo ar dimmeri?", "Visbiežāk dimmeris un lampa nav saderīgi. Vajadzīga lampa, kuras jaudu drīkst regulēt, un dimmeris, kas paredzēts LED.")]),
+    "Sadalne": ("sadalne.html", "Automātslēdža nomaiņa un sadalnes darbi Rīgā", "Automātslēdža nomaiņa Rīgā, cena 12 €",
+        "Automātslēdža nomaiņa Rīgā un Pierīgā: 12 €. Noplūdes strāvas aizsardzības uzstādīšana: 18 €. Darbs esošā dzīvokļa vai mājas sadalnē.",
+        "Nomainu automātslēdžus un uzstādu noplūdes strāvas aizsardzību jūsu dzīvokļa vai mājas sadalnē.",
+        "Rakstiet, ja", ["automātslēdzis izslēdzas atkal un atkal;", "automātslēdzis silst, dūc vai neturas ieslēgts;", "vannas istabas rozetēm nav noplūdes aizsardzības;", "sadalnē vēl ir vecie skrūvējamie drošinātāji."],
+        "Neuzlieciet jaudīgāku automātslēdzi", "Automātslēdzis sargā vadu sienā. Ja 16 A vietā ieliek 25 A, vads var pārkarst, pirms aizsardzība nostrādā. Tāpēc vispirms noskaidroju, kāpēc tas izslēdzas.",
+        [("Ko dara noplūdes strāvas aizsardzība?", "Tā ātri atslēdz strāvu, ja daļa strāvas aizplūst citur, piemēram, caur cilvēku vai bojātu ierīci. Parasts automātslēdzis to nedara."),
+         ("Vai strādājat arī pie skaitītāja?", "Nē. Par skaitītāju un tīklu pirms tā atbild elektrotīkla operators.")]),
+    "Sadzīves tehnika": ("sadzives-tehnika.html", "Plīts un cepeškrāsns pieslēgšana Rīgā", "Plīts un cepeškrāsns pieslēgšana Rīgā, cena 40 €",
+        "Elektriskās plīts virsmas vai cepeškrāsns pieslēgšana Rīgā un Pierīgā: 40 €. Arī tvaika nosūcēji, dvieļu žāvētāji un durvju zvani.",
+        "Pieslēdzu elektriskās un indukcijas plītis, cepeškrāsnis, tvaika nosūcējus un dvieļu žāvētājus.",
+        "Atsūtiet man", ["plīts vai cepeškrāsns modeli;", "vietas fotogrāfiju, kur redzams kabelis vai rozete;", "sadalnes fotogrāfiju ar automātslēdžu uzrakstiem."],
+        "Vai jūsu vadi to izturēs?", "Indukcijas plītij bieži vajag atsevišķu līniju no sadalnes. No fotogrāfijām varu novērtēt, vai esošais pieslēgums der, un to pateikt, pirms braucu.",
+        [("Vai pieslēdzat arī gāzes plītis?", "Nē. Gāzes pieslēgumu drīkst veikt tikai gāzes speciālists. Elektrisko daļu varu pieslēgt es."),
+         ("Kas man jāsaglabā garantijai?", "Saglabājiet pirkuma čeku un manu rēķinu. Izlasiet arī ražotāja garantijas noteikumus, jo daži ražotāji prasa apliecinājumu par pieslēgšanu.")]),
+    "Bojājumi un stundu darbs": ("elektrikis-steidzami.html", "Elektriķis steidzami un brīvdienās Rīgā", "Elektriķis steidzami Rīgā, arī brīvdienās, no 70 €",
+        "Nav strāvas vai izsit automātslēdzi? Elektriķis Rīgā un Pierīgā: steidzams izbraukums ar pirmo stundu 70 €, brīvdienās un svētkos 80 €.",
+        "Meklēju, kāpēc nav strāvas vai izslēdzas aizsardzība. Ja varu, atbraucu tajā pašā dienā.",
+        "Ko pārbaudīt vispirms", ["Vai strāva ir kaimiņiem? Ja nav, zvaniet Sadales tīklam 8404.", "Vai sadalnē kāds slēdzis ir izslēgts?", "Atvienojiet visas ierīces un ieslēdziet to vienu reizi.", "Ja tas izslēdzas atkal, atstājiet izslēgtu un rakstiet man."],
+        "Kad zvanīt 112", "Ja kaut kas deg vai dūmo vai kādu ir ķērusi strāva, zvaniet 112. Neaiztieciet cilvēku, kamēr strāva nav atslēgta.",
+        [("Cik maksā steidzams izbraukums?", f"Tajā pašā dienā ar pirmo darba stundu {MINIMUM + URGENT[1][1]} €. Vakarā, brīvdienā vai svētku dienā {MINIMUM + URGENT[2][1]} €. Katra nākamā stunda maksā 35 €, materiāli ir atsevišķi."),
+         ("Vai strādājat visu diennakti?", "Nē, strādāju viens. Uzrakstiet WhatsApp „steidzami”, un es atbildēšu, vai un kad varu atbraukt.")]),
+}
+
 assert not LIVE or DOMAIN, "LIVE needs DOMAIN"
 BASE = f"https://{DOMAIN}/" if DOMAIN else ""
 TEL = PHONE.replace(" ", "")
@@ -84,6 +124,8 @@ WA = f"https://wa.me/{TEL[1:]}"
 WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>'
 ACTIONS = f'''<div class="actions"><a class="btn" href="{WA}">{WA_ICON}Rakstīt WhatsApp</a><a class="btn plain" href="tel:{TEL}">Zvanīt {PHONE}</a></div>
 <p class="phone-note">Darba laikā ne vienmēr varu pacelt klausuli. Atsūtiet ziņu, un es atbildēšu, tiklīdz būšu brīvs.</p>'''
+
+FOOT = [(n, SERVICES[g]) for g, n in (("Rozetes un slēdži", "Rozetes un slēdži"), ("Gaismekļi", "Lustras un gaismekļi"), ("Sadalne", "Sadalne"), ("Sadzīves tehnika", "Plīts pieslēgšana"), ("Bojājumi un stundu darbs", "Steidzami un brīvdienās"))]
 
 def page(file, title, desc, body, faq=()):
     url = BASE + ("" if file == "index.html" else file)
@@ -124,7 +166,8 @@ def page(file, title, desc, body, faq=()):
 {body}
 </main>
 <footer><div class="wrap"><p>{NAME}, Rīga un Pierīga<br><a href="{WA}">WhatsApp {PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>
-<p>Pakalpojumus sniedz DataCraft Consulting SIA<br>Reģistrācijas Nr. 40203758082</p></div></footer>
+<p>Pakalpojumus sniedz DataCraft Consulting SIA<br>Reģistrācijas Nr. 40203758082</p>
+<p>{"<br>".join(f'<a href="{s[0]}">{g}</a>' for g, s in FOOT)}</p></div></footer>
 <div class="bar"><a class="btn" href="{WA}">{WA_ICON}Rakstīt WhatsApp</a><a class="btn plain" href="tel:{TEL}">Zvanīt</a></div>
 <script src="assets/panel.js" defer></script>
 {stats}</body>
@@ -149,7 +192,7 @@ TILES = [("Rozetes un slēdži", "Rozetes un slēdži", "Nomaiņa, dimmeri, sens
          ("Sadalne", "Sadalne", "Automātslēdži un noplūdes aizsardzība"), ("Sadzīves tehnika", "Sadzīves tehnika", "Plīts, cepeškrāsns, tvaika nosūcējs"),
          ("Jauns punkts esošajā instalācijā", "Jauna rozete vai slēdzis", "Vieta sienā, kabelis un pieslēgšana"), ("Bojājumi un stundu darbs", "Bojājuma meklēšana", "Kad nav strāvas vai izsit aizsardzību")]
 FROM = {"Rozetes un slēdži": 9, "Gaismekļi": 10, "Sadalne": 12, "Sadzīves tehnika": 20, "Jauns punkts esošajā instalācijā": 20, "Bojājumi un stundu darbs": 45}
-tiles = "".join(f'<a class="tile" href="cenas.html#{slug[g]}">{ART[g]}<h3>{h}</h3><p>{p}<br><b>no {FROM[g]} €</b></p></a>' for g, h, p in TILES)
+tiles = "".join(f'<a class="tile" href="{SERVICES[g][0] if g in SERVICES else "cenas.html#" + slug[g]}">{ART[g]}<h3>{h}</h3><p>{p}<br><b>no {FROM[g]} €</b></p></a>' for g, h, p in TILES)
 hero_art = f'<img src="{PHOTO}" alt="Artūrs Irbītis, elektrotehniķis">' if PHOTO else HERO
 
 page("index.html", f"Elektriķis Rīgā un Pierīgā, cenas par katru darbu | {NAME}",
@@ -173,18 +216,23 @@ page("pakalpojumi.html", f"Elektriķa pakalpojumi dzīvoklī un mājā Rīgā | 
 <section class="block"><div class="wrap"><h2>Neatrodat savu darbu?</h2><p>Atsūtiet fotogrāfiju un īsu aprakstu, un es pateikšu, vai varu palīdzēt.</p>{ACTIONS}</div></section>''')
 
 rows = lambda xs: "".join(f'<tr><td>{n}</td><td>{p} €{" / " + u if u else ""}</td></tr>' for n, p, u in xs)
+for g, (file, h1, title, desc, lead, lh, ll, rh, rt, qs) in SERVICES.items():
+    extra = [(n, f"+ {p}", "") for n, p in URGENT[1:]] if g.startswith("Bojājumi") else []
+    page(file, f"{title} | {NAME}", desc, intro(h1, lead, ACTIONS) + f'''<div class="wrap two"><div><h2>Cenas</h2><table>{rows(PRICES[g] + extra)}</table><p class="small">Materiāli ir atsevišķi. Mazākais pasūtījums ir {MINIMUM} €, un tajā jau ir izbraukums Rīgā. <a href="cenas.html">Visas cenas</a></p></div><div class="hero-art">{ART[g]}</div></div>
+<section class="tint"><div class="wrap two"><div><h2>{lh}</h2><ul class="plainlist">{"".join(f"<li>{x}</li>" for x in ll)}</ul></div><div><h2>{rh}</h2><p>{rt}</p></div></div></section>''', qs)
+
 page("cenas.html", f"Elektriķa cenas Rīgā: rozetes, slēdži, lampas | {NAME}",
      "Elektriķa cenrādis Rīgā: rozetes un slēdža nomaiņa, lustras uzstādīšana, automātslēdža nomaiņa, plīts pieslēgšana un citi darbi.",
      intro("Cenas", f"Cenas ir par darbu, materiāli ir atsevišķi. Mazākais pasūtījums ir {MINIMUM} €, un tajā jau ir izbraukums Rīgā.") + '<div class="wrap prices">' +
      "".join(f'<div id="{slug[g]}"><h2>{g}</h2><table>{rows(xs)}</table></div>' for g, xs in PRICES.items()) + f'''<div id="steidzami"><h2>Steidzami un brīvdienās</h2><table><tr><td>{URGENT[1][0]}</td><td>+ {URGENT[1][1]} €</td></tr><tr><td>{URGENT[2][0]}</td><td>+ {URGENT[2][1]} €</td></tr></table><p class="small">Pieskaita vienu reizi par izbraukumu. Izbraukums ar pirmo darba stundu tad maksā {MINIMUM + URGENT[1][1]} vai {MINIMUM + URGENT[2][1]} €.</p></div></div>
 <section class="tint" style="margin-top:2rem"><div class="wrap"><h2>Kas var mainīt cenu</h2><p>Bojāti vai pārāk īsi vadi, vecas alumīnija dzīslas, augsti griesti vai grūti pieejama vieta. Par to pateikšu pirms darba sākšanas. Ārpus Rīgas var būt maksa par ceļu, un to nosaukšu jau pirms izbraukuma.</p>{ACTIONS}</div></section>''')
 
-page("kontakti.html", f"Kontakti | {NAME}", "Piesakiet sīkus elektrodarbus Rīgā un Pierīgā.",
+page("kontakti.html", f"Elektriķis Rīgā, kontakti un WhatsApp | {NAME}", "Sazinieties ar elektriķi Rīgā un Pierīgā: WhatsApp, tālrunis vai e-pasts. Atsūtiet darba aprakstu un fotogrāfiju, un es nosaukšu cenu.",
      intro("Kontakti", "Visātrāk mani sasniegsiet ar ziņu WhatsApp.", ACTIONS) + '<div class="wrap"><h2>Ko atsūtīt, lai uzreiz nosauktu cenu</h2><ul class="plainlist"><li>adresi;</li><li>darbu sarakstu un skaitu;</li><li>rozetes, lampas vai sadalnes fotogrāfiju;</li><li>jums ērtu laiku.</li></ul><p>E-pasts: <a href="mailto:' + EMAIL + '">' + EMAIL + '</a></p></div>')
 
 page("404.html", f"Lapa nav atrasta | {NAME}", "Lapa nav atrasta.", intro("Šādas lapas nav", '<a href="index.html">Atgriezties sākumā</a>'))
 
-pages = ["index.html"] + [f for f, _ in NAV]
+pages = ["index.html"] + [f for f, _ in NAV] + [s[0] for s in SERVICES.values()]
 if BASE:
     Path("CNAME").write_text(DOMAIN + "\n", newline="\n")
     Path("sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
