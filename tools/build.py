@@ -8,32 +8,48 @@ from pathlib import Path
 NAME = "Elektroakts"
 DOMAIN = ""              # "elektroakts.lv" once it is bought. Writes CNAME.
 LIVE = False             # True lets Google index the site. Needs DOMAIN.
-CERTIFIED = False        # True only after the elektrospeciālists certificate is issued.
 PHONE = "+371 20032927"
 EMAIL = "arturs@datacraft.lv"
 GOOGLE_VERIFY = ""       # Search Console code, if verified by meta tag
 CLOUDFLARE_TOKEN = ""    # Cloudflare Web Analytics
 UMAMI_ID = ""            # Umami website id
 
-# name, short label on the breaker, price in EUR, group ("home" = choose one, "" = add-on)
-PRICES = [
-    ("Dzīvoklis, 1–2 istabas", "Dzīvoklis 1–2 ist.", 120, "home"),
-    ("Dzīvoklis, 3 un vairāk istabas", "Dzīvoklis 3+ ist.", 150, "home"),
-    ("Māja līdz 150 m²", "Māja līdz 150 m²", 240, "home"),
-    ("Māja 150–250 m²", "Māja līdz 250 m²", 290, "home"),
-    ("Palīgēka: pirts, garāža vai cita", "Palīgēka", 50, ""),
-    ("Papildu sadalne", "Papildu sadalne", 30, ""),
-    ("Zibensaizsardzība", "Zibens­aizsardzība", 60, ""),
-]
-SMALL = [("Izbraukums Rīgā un pirmā darba stunda", 45), ("Katra nākamā stunda", 35)]
+# group -> (name, price in EUR, unit). Work only, materials are extra.
+PRICES = {
+    "Rozetes un slēdži": [
+        ("Rozetes nomaiņa", 12, "gab."), ("Slēdža nomaiņa", 12, "gab."),
+        ("Rozete vai slēdzis sagatavotā kārbā", 9, "gab."),
+        ("Pārslēdzis vai krustslēdzis", 14, "gab."), ("Gaismas regulators (dimmeris)", 15, "gab."),
+        ("Rozete elektriskajai plītij", 18, "gab."), ("Interneta vai TV rozete", 18, "gab."),
+        ("Kustības vai krēslas sensors", 20, "gab.")],
+    "Gaismekļi": [
+        ("Lustra vai griestu gaismeklis gatavā vietā", 30, "gab."), ("Sienas lampa", 20, "gab."),
+        ("Iebūvēts griestu gaismeklis", 12, "gab."), ("Āra gaismeklis vai prožektors", 25, "gab."),
+        ("LED lente", 10, "m"), ("Lustras salikšana", 15, "gab."), ("Vecā gaismekļa noņemšana", 10, "gab.")],
+    "Sadalne": [
+        ("Automātslēdža nomaiņa", 12, "gab."), ("Noplūdes strāvas aizsardzība", 18, "gab."),
+        ("Impulsa vai cits relejs", 15, "gab.")],
+    "Sadzīves tehnika": [
+        ("Plīts virsma vai cepeškrāsns", 40, "gab."), ("Tvaika nosūcējs", 35, "gab."),
+        ("Elektriskais dvieļu žāvētājs", 45, "gab."), ("Durvju zvans ar pogu", 20, "kompl.")],
+    "Jauns punkts esošajā instalācijā": [
+        ("Jauna rozete vai slēdzis, pieslēgšana", 20, "gab."), ("Kārbas vieta ģipškartonā", 7, "gab."),
+        ("Kārbas vieta ķieģelī vai betonā", 10, "gab."), ("Rieva ķieģelī", 7, "m"), ("Rieva betonā", 10, "m"),
+        ("Kabeļa ieguldīšana", 2, "m")],
+    "Bojājumi un stundu darbs": [
+        ("Bojājuma meklēšana, pirmā stunda", 45, ""), ("Cits darbs, pirmā stunda", 45, ""), ("Katra nākamā stunda", 35, "")],
+}
+MINIMUM = 45             # smallest order, trip within Riga included
+# breakers on the front page: name in PRICES -> short label. The first one starts switched on.
+PANEL = {"Rozetes nomaiņa": "Rozetes nomaiņa", "Slēdža nomaiņa": "Slēdža nomaiņa",
+         "Lustra vai griestu gaismeklis gatavā vietā": "Lustra", "Iebūvēts griestu gaismeklis": "Iebūvēts gaismeklis",
+         "Automātslēdža nomaiņa": "Automāt\u00adslēdzis", "Plīts virsma vai cepeškrāsns": "Plīts vai cepeškrāsns",
+         "Durvju zvans ar pogu": "Durvju zvans"}
 
 assert not LIVE or DOMAIN, "LIVE needs DOMAIN"
 BASE = f"https://{DOMAIN}/" if DOMAIN else ""
 TEL = PHONE.replace(" ", "")
-NAV = [("nodosana-ekspluatacija.html", "Jaunbūvēm"), ("parbaude-reizi-10-gados.html", "Reizi 10 gados"),
-       ("sikie-elektrodarbi.html", "Sīkie darbi"), ("cenas.html", "Cenas"), ("kontakti.html", "Kontakti")]
-NOTE = "" if CERTIFIED else ('<p class="note">Pārbaudes aktus sākšu izsniegt pēc elektrospeciālista sertifikāta saņemšanas. '
-        'Pieteikties var jau tagad, un es sazināšos, tiklīdz varēšu veikt mērījumus.</p>')
+NAV = [("sikie-elektrodarbi.html", "Ko daru"), ("cenas.html", "Cenas"), ("kontakti.html", "Kontakti")]
 ACTIONS = f'<div class="actions"><a class="btn" href="tel:{TEL}">Zvanīt {PHONE}</a><a class="btn plain" href="mailto:{EMAIL}">Rakstīt e-pastu</a></div>'
 
 def page(file, title, desc, body, faq=()):
@@ -84,62 +100,40 @@ def page(file, title, desc, body, faq=()):
 def intro(h, p, extra=""):
     return f'<section class="intro"><div class="wrap"><h1>{h}</h1><p>{p}</p>{extra}</div></section>'
 
-mcbs = "".join(f'<label class="mcb"><input type="{"radio" if g else "checkbox"}" name="{g or "extra%d" % i}" value="{p}" data-name="{n}"{" checked" if i == 2 else ""}>'
-               f'<span class="case"><span class="screw"></span><span class="slot"><span class="lever"></span></span><span class="price">{p} €</span></span>'
-               f'<span class="wire"></span><span class="tag">{s}</span></label>' for i, (n, s, p, g) in enumerate(PRICES))
-panel = f'''<div class="wrap"><div class="board"><fieldset class="panel"><legend>Ieslēdziet to, kas jāpārbauda</legend><div class="rail">{mcbs}</div></fieldset>
-<div class="sheet"><h2>Jūsu pārbaude</h2><ul></ul><p class="small">Cenā ir mērījumi, kontaktu pārbaude ar termokameru un pārbaudes akti.</p>
-<p class="sum"><span>Orientējoši</span><output aria-live="polite">240 €</output></p><div class="actions"><a class="btn" data-mail="{EMAIL}" href="mailto:{EMAIL}">Pieteikt pārbaudi</a></div></div></div></div>'''
+cost = {n: p for rows in PRICES.values() for n, p, _ in rows}
+mcbs = "".join(f'<label class="mcb"><input type="checkbox" value="{cost[n]}" data-name="{n}"{" checked" if i == 0 else ""}>'
+               f'<span class="case"><span class="screw"></span><span class="slot"><span class="lever"></span></span><span class="price">{cost[n]} €</span></span>'
+               f'<span class="wire"></span><span class="tag">{s}</span></label>' for i, (n, s) in enumerate(PANEL.items()))
+panel = f'''<div class="wrap"><div class="board" data-min="{MINIMUM}"><fieldset class="panel"><legend>Ieslēdziet vajadzīgos darbus</legend><div class="rail">{mcbs}</div></fieldset>
+<div class="sheet"><h2>Jūsu darbi</h2><ul></ul><p class="small">Materiāli nav iekļauti. Mazākais pasūtījums ir {MINIMUM} €, un tajā jau ir izbraukums Rīgā.</p>
+<p class="sum"><span>Orientējoši</span><output aria-live="polite">{MINIMUM} €</output></p><div class="actions"><a class="btn" data-mail="{EMAIL}" href="mailto:{EMAIL}">Pieteikt darbu</a></div></div></div></div>'''
 
-page("index.html", f"{NAME}: elektroinstalācijas pārbaude un mērījumi Rīgā",
-     "Elektroinstalācijas mērījumi un pārbaudes akts jaunbūvei vai dzīvoklim Rīgā un Pierīgā. Orientējošā cena uzreiz redzama.",
-     intro("Elektroinstalācijas pārbaude un mērījumu akts", "Jaunai mājai pirms nodošanas ekspluatācijā un katram mājoklim reizi 10 gados. Rīgā un Pierīgā.", NOTE) + panel + f'''
-<section class="white"><div class="wrap"><h2>Ko tieši mēra</h2><ul class="measures">
-<li class="l"><h3>Izolācijas pretestība</h3><p>Vai vadu izolācija ir vesela un strāva nenoplūst tur, kur tai nevajadzētu.</p></li>
-<li class="n"><h3>Cilpa „fāze–nulle”</h3><p>Vai īssavienojuma brīdī automātslēdzis atslēgsies pietiekami ātri.</p></li>
-<li class="pe"><h3>Zemējums un savienojumi</h3><p>Vai zemējums strādā un vai metāla daļas ar to ir droši savienotas.</p></li>
-</ul></div></section>
-<section><div class="wrap two"><div><h2>Kā tas notiek</h2><ol class="steps"><li>Jūs atsūtāt adresi, platību un, ja ir, elektroinstalācijas shēmu.</li><li>Vienojamies par cenu un laiku. Mērījumu laikā elektrība uz brīdi jāatslēdz.</li><li>Es veicu mērījumus un parādu, ja kaut kas jālabo.</li><li>Jūs saņemat aktu ar rezultātiem.</li></ol></div>
-<div><h2>Kas jums vajadzīgs?</h2><div class="links"><div><h3><a href="nodosana-ekspluatacija.html">Nododu māju ekspluatācijā</a></h3><p>Mērījumu atzinumi, kas jāpievieno pieņemšanas dokumentiem.</p></div>
-<div><h3><a href="parbaude-reizi-10-gados.html">Pārbaudu dzīvokli vai māju</a></h3><p>Obligātā pārbaude reizi 10 gados, ko var prasīt arī apdrošinātājs.</p></div>
-<div><h3><a href="sikie-elektrodarbi.html">Jāsalabo kaut kas neliels</a></h3><p>Rozete, slēdzis, gaismeklis vai bojājuma meklēšana.</p></div></div></div></div></section>
+page("index.html", f"Elektriķis sīkiem darbiem Rīgā, cenas par gabalu | {NAME}",
+     "Rozešu, slēdžu un gaismekļu nomaiņa, plīts pieslēgšana un bojājumu meklēšana Rīgā un Pierīgā. Cena par katru darbu ir redzama uzreiz.",
+     intro("Elektriķis sīkiem darbiem Rīgā un Pierīgā", "Rozetes, slēdži, lampas un sadzīves tehnika. Cenu par katru darbu redzat jau tagad.") + panel + f'''
+<section class="white"><div class="wrap two"><div><h2>Kā tas notiek</h2><ol class="steps"><li>Jūs atsūtāt darbu sarakstu un, ja var, fotogrāfijas.</li><li>Vienojamies par laiku un cenu.</li><li>Es atslēdzu strāvu, paveicu darbu un pārbaudu, vai viss strādā.</li><li>Jūs samaksājat pēc rēķina.</li></ol></div>
+<div><h2>Zvaniet uzreiz, ja</h2><ul class="plainlist"><li>rozete, slēdzis vai vads silst;</li><li>jūtama deguma smaka;</li><li>pieskaroties ierīcei, jūtat strāvu.</li></ul><p>Ja tas ir droši, vispirms izslēdziet automātslēdzi. Ja kaut kas deg vai dūmo, zvaniet 112.</p></div></div></section>
 <section><div class="wrap"><h2>Kas brauks pie jums</h2><p>Artūrs Irbītis, elektrotehniķis ar ceturtā līmeņa profesionālo kvalifikāciju un Bz elektrodrošības grupu. Kvalifikācijas eksāmenu 2026. gadā nokārtoju ar vērtējumu 10 (izcili).</p>{ACTIONS}</div></section>''')
 
-page("nodosana-ekspluatacija.html", f"Elektrības mērījumi mājas nodošanai ekspluatācijā | {NAME}",
-     "Kādi elektroinstalācijas mērījumi vajadzīgi, nododot jaunbūvi ekspluatācijā, kas tos drīkst veikt un cik tie maksā.",
-     intro("Elektrības mērījumi jaunbūves nodošanai", "Bez apstiprinātiem mērījumu atzinumiem ēku ar elektroinstalāciju ekspluatācijā nepieņem.", NOTE + ACTIONS) + '''
-<section class="white"><div class="wrap two"><div><h2>Kas jāpārbauda</h2><p>Būvnormatīva LBN 261-15 53.4. apakšpunkts prasa atzinumus par:</p><ul class="plainlist"><li>vadu un kabeļu izolācijas pretestību;</li><li>cilpas „fāze–nulle” pilno pretestību;</li><li>zemējuma kontūra pretestību;</li><li>savienojumu pretestību starp zemētāju un sazemējamajām daļām.</li></ul></div>
-<div><h2>Sagatavojiet pirms mērījumiem</h2><ul class="plainlist"><li>Sadalne ir pilnībā nokomplektēta.</li><li>Rozetes, slēdži un gaismekļi ir uzstādīti.</li><li>Pie sadalnes un zemējuma var brīvi piekļūt.</li><li>Ir pieejama elektroinstalācijas shēma.</li></ul></div></div></section>''',
-     [("Kas drīkst veikt šos mērījumus?", "No 2025. gada 1. jūlija tos veic sertificēts elektrospeciālists, kuru sertificējusi Latvijā akreditēta institūcija. To nosaka LBN 261-15 55. punkts."),
-      ("Elektroinstalāciju ierīkoju pats. Vai mērījumus tomēr var veikt?", "Jā, uzaiciniet sertificētu elektrospeciālistu. Par pārējiem dokumentiem jautājiet savas pašvaldības būvvaldei, jo elektroinstalācija jaunbūvē jāierīko sertificēta būvspeciālista vadībā."),
-      ("Vai jūs parakstāt arī pašus elektromontāžas darbus?", "Nē. Es veicu mērījumus. Par elektroinstalācijas ierīkošanu atbild sertificēts būvspeciālists.")])
-
-page("parbaude-reizi-10-gados.html", f"Elektroinstalācijas pārbaude dzīvoklim reizi 10 gados | {NAME}",
-     "Elektroinstalācija dzīvoklī un mājā jāpārbauda reizi 10 gados. Ko pārbauda, kādus aktus saņemsiet un cik tas maksā.",
-     intro("Elektroinstalācijas pārbaude reizi 10 gados", "Ugunsdrošības noteikumi to prasa katrā dzīvoklī un mājā. Par pārbaudi atbild īpašnieks.", NOTE + ACTIONS) + '''
-<section class="white"><div class="wrap two"><div><h2>Ko saņemsiet</h2><p>Noteikumi Nr. 238 paredz divus aktus:</p><ul class="plainlist"><li>izolācijas, cilpas „fāze–nulle” un zemējuma mērījumu aktu;</li><li>kontaktu savienojumu aktu, ko sagatavo pēc pārbaudes ar termokameru.</li></ul></div>
-<div><h2>Negaidiet 10 gadus, ja</h2><ul class="plainlist"><li>bieži izslēdzas automātslēdzis;</li><li>rozete, slēdzis vai vads silst;</li><li>gaisma raustās, kad ieslēdzat jaudīgu ierīci;</li><li>pieskaroties ierīcei, jūtat strāvu.</li></ul></div></div></section>''',
-     [("Kā uzzināt, kad pārbaude veikta pēdējo reizi?", "Atrodiet pēdējo pārbaudes aktu. Ja akta nav vai tas ir vecāks par 10 gadiem, pārbaude jāveic."),
-      ("Vai mājas pārvaldnieks pārbauda arī manu dzīvokli?", "Nē. Pārvaldnieks atbild par koplietošanas telpām, bet dzīvokļa īpašnieks par savu dzīvokli."),
-      ("Kas notiek, ja atrodat bojājumu?", "Parādu, kas jālabo un cik tas ir steidzami. Pēc labojuma attiecīgo mērījumu veic vēlreiz.")])
-
-page("sikie-elektrodarbi.html", f"Sīkie elektrodarbi un elektriķis Rīgā | {NAME}",
-     "Rozešu, slēdžu un gaismekļu nomaiņa un bojājumu meklēšana dzīvokļos un mājās Rīgā un Pierīgā.",
+page("sikie-elektrodarbi.html", f"Sīkie elektrodarbi dzīvoklī un mājā Rīgā | {NAME}",
+     "Kādus sīkos elektrodarbus veicu Rīgā un Pierīgā: rozetes, slēdži, gaismekļi, automātslēdži, plītis un bojājumu meklēšana.",
      intro("Sīkie elektrodarbi dzīvoklī un mājā", "Nelieli darbi esošā elektroinstalācijā, bez liela remonta.", ACTIONS) + '''
-<section class="white"><div class="wrap two"><div><h2>Ko daru</h2><ul class="plainlist"><li>nomainu rozetes, slēdžus un gaismekļus;</li><li>nomainu bojātu automātslēdzi vai noplūdes strāvas aizsardzību;</li><li>meklēju, kāpēc izslēdzas aizsardzība vai nav strāvas;</li><li>pievienoju sadzīves tehniku.</li></ul></div>
-<div><h2>Ko nedaru</h2><ul class="plainlist"><li>pilnu elektroinstalāciju jaunbūvē, jo to vada sertificēts būvspeciālists;</li><li>darbus pirms skaitītāja, jo par tiem atbild elektrotīkla operators.</li></ul></div></div></section>''')
+<section class="white"><div class="wrap two"><div><h2>Ko daru</h2><ul class="plainlist"><li>nomainu rozetes, slēdžus un gaismekļus;</li><li>nomainu automātslēdzi vai noplūdes strāvas aizsardzību;</li><li>pievienoju plīti, cepeškrāsni un citu sadzīves tehniku;</li><li>ierīkoju papildu rozeti vai slēdzi;</li><li>meklēju, kāpēc izslēdzas aizsardzība vai nav strāvas.</li></ul></div>
+<div><h2>Ko nedaru</h2><ul class="plainlist"><li>pilnu elektroinstalāciju jaunbūvē;</li><li>darbus pie skaitītāja un pirms tā, jo par tiem atbild elektrotīkla operators.</li></ul></div></div></section>''',
+     [("Vai materiālus pērku es vai jūs?", "Var abējādi. Ja vēlaties konkrētu rozešu vai lampu modeli, nopērciet to pats. Pārējo varu atvest es, un materiālus rēķinā norādu atsevišķi."),
+      ("Man jānomaina tikai viena rozete. Vai brauksiet?", f"Jā. Mazākais pasūtījums ir {MINIMUM} €, tāpēc izdevīgāk ir vienā reizē paveikt vairākus darbus."),
+      ("Vai varat nezemētu rozeti nomainīt pret zemētu?", "Tikai tad, ja līdz rozetei ir ievilkts zemējuma vads. Ja tā nav, zemēta rozete radītu maldīgu drošības sajūtu, tāpēc vispirms jāievelk jauns kabelis.")])
 
-rows = lambda xs: "".join(f"<tr><td>{n}</td><td>{p}</td></tr>" for n, p in xs)
-page("cenas.html", f"Cik maksā elektroinstalācijas pārbaude | {NAME}",
-     "Elektroinstalācijas pārbaudes cenas dzīvoklim un mājai, kā arī sīko elektrodarbu izmaksas Rīgā un Pierīgā.",
-     intro("Cenas", "Orientējošas cenas. Galīgo cenu apstiprinu rakstiski, pirms sāku darbu.", NOTE) + f'''
-<div class="wrap two"><div><h2>Pārbaude un akti</h2><table><tr><th>Objekts</th><th>Cena</th></tr>{rows([(n, ("" if g else "+ ") + f"{p} €") for n, _, p, g in PRICES])}</table></div>
-<div><h2>Sīkie darbi</h2><table><tr><th>Darbs</th><th>Cena</th></tr>{rows([(n, f"{p} €") for n, p in SMALL])}</table><p>Materiāli ir atsevišķi. Ārpus Rīgas var būt maksa par ceļu, un to pateikšu jau pirms izbraukuma.</p></div></div>
-<section><div class="wrap"><h2>Lielāks objekts?</h2><p>Birojam, veikalam vai vairākiem dzīvokļiem cenu aprēķinu atsevišķi. Atsūtiet adresi, platību un sadalņu skaitu.</p>{ACTIONS}</div></section>''')
+rows = lambda xs: "".join(f'<tr><td>{n}</td><td>{p} €{" / " + u if u else ""}</td></tr>' for n, p, u in xs)
+page("cenas.html", f"Elektriķa cenas Rīgā: rozetes, slēdži, lampas | {NAME}",
+     "Elektriķa cenrādis Rīgā: rozetes un slēdža nomaiņa, lustras uzstādīšana, automātslēdža nomaiņa, plīts pieslēgšana un citi darbi.",
+     intro("Cenas", f"Cenas ir par darbu, materiāli ir atsevišķi. Mazākais pasūtījums ir {MINIMUM} €, un tajā jau ir izbraukums Rīgā.") + '<div class="wrap prices">' +
+     "".join(f"<div><h2>{g}</h2><table>{rows(xs)}</table></div>" for g, xs in PRICES.items()) + f'''</div>
+<section><div class="wrap"><h2>Kas var mainīt cenu</h2><p>Bojāti vai pārāk īsi vadi, vecas alumīnija dzīslas, augsti griesti vai grūti pieejama vieta. Par to pateikšu pirms darba sākšanas. Ārpus Rīgas var būt maksa par ceļu, un to nosaukšu jau pirms izbraukuma.</p>{ACTIONS}</div></section>''')
 
-page("kontakti.html", f"Kontakti | {NAME}", "Piesakiet elektroinstalācijas pārbaudi vai sīkus elektrodarbus Rīgā un Pierīgā.",
-     intro("Kontakti", "Zvaniet vai rakstiet. Lai uzreiz varētu nosaukt cenu, pastāstiet:", ACTIONS) + '''
-<div class="wrap"><ul class="plainlist"><li>adresi un platību;</li><li>vai tā ir jaunbūve, māja vai dzīvoklis;</li><li>cik ir sadalņu;</li><li>līdz kuram datumam vajadzīgs akts.</li></ul></div>''')
+page("kontakti.html", f"Kontakti | {NAME}", "Piesakiet sīkus elektrodarbus Rīgā un Pierīgā.",
+     intro("Kontakti", "Zvaniet vai rakstiet. Lai uzreiz varētu nosaukt cenu, atsūtiet:", ACTIONS) + '''
+<div class="wrap"><ul class="plainlist"><li>adresi;</li><li>darbu sarakstu un skaitu;</li><li>rozetes, lampas vai sadalnes fotogrāfiju;</li><li>jums ērtu laiku.</li></ul></div>''')
 
 page("404.html", f"Lapa nav atrasta | {NAME}", "Lapa nav atrasta.", intro("Šādas lapas nav", '<a href="index.html">Atgriezties sākumā</a>'))
 
@@ -149,4 +143,4 @@ if BASE:
     Path("sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{BASE}{'' if f == 'index.html' else f}</loc></url>\n" for f in pages) + "</urlset>\n", newline="\n")
     Path("robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n", newline="\n")
-print("pages:", len(pages) + 1, "| live:", LIVE, "| certified:", CERTIFIED, "| domain:", DOMAIN or "none")
+print("pages:", len(pages) + 1, "| live:", LIVE, "| domain:", DOMAIN or "none")
