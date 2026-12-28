@@ -6,13 +6,13 @@ import json, html
 from pathlib import Path
 
 NAME = "DC Elektro"
-DOMAIN = "dcelektro.lv"  # "dcelektro.lv" once its DNS points to GitHub. Writes CNAME.
+DOMAIN = "dcelektro.lv"  # DNS is at NIC.lv. Writes CNAME.
 LIVE = True             # True lets Google index the site. Needs DOMAIN.
 PHONE = "+371 20032927"
 EMAIL = "arturs@datacraft.lv"  # change when the dcelektro.lv mailbox works
 PHOTO = ""               # e.g. "assets/arturs.jpg". Replaces the drawing at the top.
 GOOGLE_VERIFY = ""       # Search Console code, if verified by meta tag
-CLOUDFLARE_TOKEN = ""    # Cloudflare Web Analytics
+CLOUDFLARE_TOKEN = "7b51398782ee43fcaede3463a6c08830"    # Cloudflare Web Analytics
 UMAMI_ID = ""            # Umami website id
 
 # group -> (name, price in EUR, unit). Work only, materials are extra.
@@ -144,7 +144,7 @@ def page(file, title, desc, body, faq=()):
              '<meta property="og:type" content="website">', '<meta property="og:locale" content="lv_LV">']
     if GOOGLE_VERIFY: head.append(f'<meta name="google-site-verification" content="{GOOGLE_VERIFY}">')
     stats = ""
-    if CLOUDFLARE_TOKEN: stats += f"<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{\"token\": \"{CLOUDFLARE_TOKEN}\"}}'></script>\n"
+    if CLOUDFLARE_TOKEN: stats += f"<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{\"token\": \"{CLOUDFLARE_TOKEN}\"}}'></script>\n"
     if UMAMI_ID: stats += f'<script defer src="https://cloud.umami.is/script.js" data-website-id="{UMAMI_ID}"></script>\n'
     nav = "".join(f'<a href="{f}"{" aria-current=page" if f == file else ""}>{t}</a>' for f, t in NAV)
     Path(file).write_text(f'''<!DOCTYPE html>
